@@ -35,6 +35,9 @@ export interface QueryResult {
   primaryField: string;
   secondaryField: string;
   secondaryBreakdown: Record<string, number>;
+  totalBreakdown: Record<string, number>;
+  totalOwnBusiness: number;
+  totalDontOwnBusiness: number;
 }
 
 export async function paginatedQuery(config: Config): Promise<QueryResult> {
@@ -56,9 +59,12 @@ export async function paginatedQuery(config: Config): Promise<QueryResult> {
   let totalOrders = 0;
   let ordersWithPrimaryTrue = 0;
   let ordersWithBothTrue = 0;
+  let totalOwnBusiness = 0;
+  let totalDontOwnBusiness = 0;
   let hasNextPage = true;
   let cursor: string | null = null;
   const secondaryValues = new Map<string, number>();
+  const totalSecondaryValues = new Map<string, number>();
 
   while (hasNextPage) {
     const afterClause = cursor ? `, after: "${cursor}"` : "";
@@ -100,6 +106,20 @@ export async function paginatedQuery(config: Config): Promise<QueryResult> {
       const primary = edge.node.primaryMeta;
       const primaryIsTrue = primary && typeof primary.value === "string" && primary.value.toLowerCase() === "true";
 
+      // Track secondary for ALL orders
+      if (hasSecondary) {
+        const secondary = edge.node.secondaryMeta;
+        if (secondary && typeof secondary.value === "string") {
+          const val = secondary.value.toLowerCase().trim();
+          totalSecondaryValues.set(val, (totalSecondaryValues.get(val) || 0) + 1);
+          if (val !== "" && val !== "no") {
+            totalOwnBusiness++;
+          } else if (val === "no") {
+            totalDontOwnBusiness++;
+          }
+        }
+      }
+
       if (primaryIsTrue) {
         ordersWithPrimaryTrue++;
 
@@ -125,10 +145,15 @@ export async function paginatedQuery(config: Config): Promise<QueryResult> {
     ? ((ordersWithBothTrue / ordersWithPrimaryTrue) * 100).toFixed(2)
     : "0.00";
 
-  // Convert map to sorted object
+  // Convert maps to sorted objects
   const breakdown: Record<string, number> = {};
   for (const [val, count] of [...secondaryValues.entries()].sort((a, b) => b[1] - a[1])) {
     breakdown[val] = count;
+  }
+
+  const totalBd: Record<string, number> = {};
+  for (const [val, count] of [...totalSecondaryValues.entries()].sort((a, b) => b[1] - a[1])) {
+    totalBd[val] = count;
   }
 
   return {
@@ -140,5 +165,8 @@ export async function paginatedQuery(config: Config): Promise<QueryResult> {
     primaryField: `${ns}.${key}`,
     secondaryField: hasSecondary ? `${ns2}.${key2}` : "none",
     secondaryBreakdown: breakdown,
+    totalBreakdown: totalBd,
+    totalOwnBusiness,
+    totalDontOwnBusiness,
   };
 }

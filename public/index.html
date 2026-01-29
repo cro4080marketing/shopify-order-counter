@@ -16,7 +16,7 @@
     }
 
     .container {
-      max-width: 700px;
+      max-width: 800px;
       margin: 0 auto;
     }
 
@@ -39,6 +39,19 @@
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 20px;
     }
 
     .form-row {
@@ -122,94 +135,104 @@
 
     .results.active { display: block; }
 
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 20px;
+    /* ── Table styles ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
     }
 
-    .stat {
-      background: #1a1a1a;
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .stat-label {
+    .data-table th {
+      text-align: left;
       font-size: 12px;
       color: #666;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 4px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #262626;
     }
 
-    .stat-value {
-      font-size: 28px;
-      font-weight: 700;
-      color: #fff;
+    .data-table th:nth-child(2),
+    .data-table th:nth-child(3) {
+      text-align: right;
     }
 
-    .stat-value.highlight {
-      color: #22c55e;
-    }
-
-    .stat-sub {
-      font-size: 13px;
-      color: #666;
-      margin-top: 2px;
-    }
-
-    .breakdown-title {
+    .data-table td {
+      padding: 12px;
       font-size: 14px;
-      font-weight: 600;
-      color: #aaa;
-      margin-bottom: 12px;
-    }
-
-    .breakdown-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #1f1f1f;
-    }
-
-    .breakdown-row:last-child {
-      border-bottom: none;
-    }
-
-    .breakdown-label {
-      font-size: 14px;
+      border-bottom: 1px solid #1a1a1a;
       color: #ccc;
     }
 
-    .breakdown-bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .breakdown-bar {
-      width: 120px;
-      height: 6px;
-      background: #262626;
-      border-radius: 3px;
-      overflow: hidden;
-    }
-
-    .breakdown-bar-fill {
-      height: 100%;
-      background: #3b82f6;
-      border-radius: 3px;
-      transition: width 0.5s ease;
-    }
-
-    .breakdown-count {
-      font-size: 14px;
-      font-weight: 600;
-      color: #fff;
-      min-width: 40px;
+    .data-table td:nth-child(2),
+    .data-table td:nth-child(3) {
       text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table .row-total {
+      font-weight: 700;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .data-table .row-highlight td {
+      color: #22c55e;
+      font-weight: 600;
+    }
+
+    .data-table .row-dim td {
+      color: #888;
+    }
+
+    .divider-row td {
+      padding: 4px 12px;
+      border-bottom: 2px solid #333;
+    }
+
+    /* Bar behind percentage */
+    .pct-cell {
+      position: relative;
+    }
+
+    .pct-bar {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      height: 22px;
+      background: rgba(59, 130, 246, 0.15);
+      border-radius: 4px;
+      z-index: 0;
+    }
+
+    .pct-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .badge-blue {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    .badge-green {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
     }
 
     .error {
@@ -253,48 +276,127 @@
     <div class="error" id="error"></div>
 
     <div class="results" id="results">
+
+      <!-- TABLE 1: All Orders -->
       <div class="card">
-        <div class="stat-grid">
-          <div class="stat">
-            <div class="stat-label">Total Orders</div>
-            <div class="stat-value" id="totalOrders">-</div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">SMS Terms = True</div>
-            <div class="stat-value highlight" id="primaryTrue">-</div>
-            <div class="stat-sub" id="primaryPct"></div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">Own a Business</div>
-            <div class="stat-value highlight" id="bothTrue">-</div>
-            <div class="stat-sub" id="crossPct"></div>
-          </div>
-          <div class="stat">
-            <div class="stat-label">Don't Own Business</div>
-            <div class="stat-value" id="noBusinessCount">-</div>
-            <div class="stat-sub" id="noBusinessPct"></div>
-          </div>
-        </div>
+        <span class="section-badge badge-blue">All Orders</span>
+        <div class="section-title">Total Orders Overview</div>
+        <div class="section-sub">Business ownership breakdown across all orders in date range</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Count</th>
+              <th>% of Total</th>
+            </tr>
+          </thead>
+          <tbody id="tableTotal"></tbody>
+        </table>
       </div>
 
+      <!-- TABLE 2: SMS Opt-In Only -->
       <div class="card">
-        <div class="breakdown-title">Business Revenue Breakdown (of SMS consented)</div>
-        <div id="breakdown"></div>
+        <span class="section-badge badge-green">SMS Opt-In Only</span>
+        <div class="section-title">SMS Consented Orders</div>
+        <div class="section-sub">Business ownership breakdown for orders where SMS Terms = true</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Count</th>
+              <th>% of SMS</th>
+            </tr>
+          </thead>
+          <tbody id="tableSms"></tbody>
+        </table>
       </div>
+
     </div>
   </div>
 
   <script>
-    // Set default dates to today and yesterday
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
-
     document.getElementById('to').value = fmt(today);
     document.getElementById('from').value = fmt(yesterday);
 
     function fmt(d) {
       return d.toISOString().split('T')[0];
+    }
+
+    const ALL_BRACKETS = [
+      { key: 'less249k',              label: 'Under $249k' },
+      { key: 'yesbetween250kto500k',  label: '$250k - $500k' },
+      { key: 'yesbetween500kto1m',    label: '$500k - $1M' },
+      { key: 'yesabove1m',            label: 'Above $1M' },
+      { key: 'no',                    label: 'No Business' },
+    ];
+
+    function pct(n, total) {
+      if (total === 0) return '0.0%';
+      return ((n / total) * 100).toFixed(1) + '%';
+    }
+
+    function buildTable(tbodyId, breakdown, baseTotal, highlightLabel) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.innerHTML = '';
+
+      // Collect brackets + any unknown keys
+      const brackets = [...ALL_BRACKETS];
+      const knownKeys = new Set(brackets.map(b => b.key));
+      for (const key of Object.keys(breakdown)) {
+        if (!knownKeys.has(key)) {
+          brackets.push({ key, label: key });
+        }
+      }
+
+      // Calculate own / don't own
+      let ownBusiness = 0;
+      let dontOwn = breakdown['no'] || 0;
+      for (const { key } of brackets) {
+        const c = breakdown[key] || 0;
+        if (key !== 'no') ownBusiness += c;
+      }
+
+      // Row: Total
+      addRow(tbody, highlightLabel, baseTotal, '100%', 'row-total');
+
+      // Divider
+      const divider = document.createElement('tr');
+      divider.className = 'divider-row';
+      divider.innerHTML = '<td colspan="3"></td>';
+      tbody.appendChild(divider);
+
+      // Row: Own a Business
+      addRow(tbody, 'Own a Business', ownBusiness, pct(ownBusiness, baseTotal), 'row-highlight');
+
+      // Row: Don't Own Business
+      addRow(tbody, "Don't Own a Business", dontOwn, pct(dontOwn, baseTotal), 'row-dim');
+
+      // Divider
+      const divider2 = document.createElement('tr');
+      divider2.className = 'divider-row';
+      divider2.innerHTML = '<td colspan="3"></td>';
+      tbody.appendChild(divider2);
+
+      // Revenue bracket rows
+      for (const { key, label } of brackets) {
+        if (key === 'no') continue; // already shown above
+        const count = breakdown[key] || 0;
+        addRow(tbody, label, count, pct(count, baseTotal), '');
+      }
+    }
+
+    function addRow(tbody, label, count, percentage, className) {
+      const tr = document.createElement('tr');
+      if (className) tr.className = className;
+      tr.innerHTML = `
+        <td>${label}</td>
+        <td>${count.toLocaleString()}</td>
+        <td>${percentage}</td>
+      `;
+      tbody.appendChild(tr);
     }
 
     async function runQuery() {
@@ -323,64 +425,21 @@
           throw new Error(data.error || 'Query failed');
         }
 
-        // Populate stats
-        document.getElementById('totalOrders').textContent = data.totalOrders.toLocaleString();
-        document.getElementById('primaryTrue').textContent = data.ordersWithPrimaryTrue.toLocaleString();
-        document.getElementById('primaryPct').textContent = data.primaryPercentage + ' of total';
-        document.getElementById('bothTrue').textContent = data.ordersWithBothTrue.toLocaleString();
-        document.getElementById('crossPct').textContent = data.crossPercentage + ' of SMS consented';
+        // Table 1: All Orders
+        buildTable(
+          'tableTotal',
+          data.totalBreakdown || {},
+          data.totalOrders,
+          'Total Orders'
+        );
 
-        // Calculate "no" count
-        const breakdown = data.secondaryBreakdown || {};
-        const noCount = breakdown['no'] || 0;
-        const noPct = data.ordersWithPrimaryTrue > 0
-          ? ((noCount / data.ordersWithPrimaryTrue) * 100).toFixed(1) + '%'
-          : '0%';
-        document.getElementById('noBusinessCount').textContent = noCount.toLocaleString();
-        document.getElementById('noBusinessPct').textContent = noPct + ' of SMS consented';
-
-        // Build breakdown bars
-        const container = document.getElementById('breakdown');
-        container.innerHTML = '';
-
-        const maxVal = Math.max(...Object.values(breakdown).map(Number), 1);
-
-        // All known brackets in display order (always shown, even with 0)
-        const allBrackets = [
-          { key: 'less249k',              label: 'Under $249k' },
-          { key: 'yesbetween250kto500k',  label: '$250k - $500k' },
-          { key: 'yesbetween500kto1m',    label: '$500k - $1M' },
-          { key: 'yesabove1m',            label: 'Above $1M' },
-          { key: 'no',                    label: 'No Business' },
-        ];
-
-        // Also include any unexpected values from the data
-        const knownKeys = new Set(allBrackets.map(b => b.key));
-        for (const key of Object.keys(breakdown)) {
-          if (!knownKeys.has(key)) {
-            allBrackets.push({ key, label: key });
-          }
-        }
-
-        const maxVal2 = Math.max(...allBrackets.map(b => breakdown[b.key] || 0), 1);
-
-        for (const { key, label } of allBrackets) {
-          const count = breakdown[key] || 0;
-          const pct = (count / maxVal2 * 100).toFixed(0);
-
-          const row = document.createElement('div');
-          row.className = 'breakdown-row';
-          row.innerHTML = `
-            <span class="breakdown-label">${label}</span>
-            <div class="breakdown-bar-wrap">
-              <div class="breakdown-bar">
-                <div class="breakdown-bar-fill" style="width: ${pct}%"></div>
-              </div>
-              <span class="breakdown-count">${count.toLocaleString()}</span>
-            </div>
-          `;
-          container.appendChild(row);
-        }
+        // Table 2: SMS Opt-In
+        buildTable(
+          'tableSms',
+          data.secondaryBreakdown || {},
+          data.ordersWithPrimaryTrue,
+          'SMS Opted-In Orders'
+        );
 
         results.classList.add('active');
       } catch (err) {
