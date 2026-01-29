@@ -345,17 +345,28 @@
 
         const maxVal = Math.max(...Object.values(breakdown).map(Number), 1);
 
-        const labelMap = {
-          'less249k': 'Under $249k',
-          'yesbetween250kto500k': '$250k - $500k',
-          'yesbetween500kto1m': '$500k - $1M',
-          'yesabove1m': 'Above $1M',
-          'no': 'No Business',
-        };
+        // All known brackets in display order (always shown, even with 0)
+        const allBrackets = [
+          { key: 'less249k',              label: 'Under $249k' },
+          { key: 'yesbetween250kto500k',  label: '$250k - $500k' },
+          { key: 'yesbetween500kto1m',    label: '$500k - $1M' },
+          { key: 'yesabove1m',            label: 'Above $1M' },
+          { key: 'no',                    label: 'No Business' },
+        ];
 
-        for (const [key, count] of Object.entries(breakdown)) {
-          const pct = (Number(count) / maxVal * 100).toFixed(0);
-          const label = labelMap[key] || key;
+        // Also include any unexpected values from the data
+        const knownKeys = new Set(allBrackets.map(b => b.key));
+        for (const key of Object.keys(breakdown)) {
+          if (!knownKeys.has(key)) {
+            allBrackets.push({ key, label: key });
+          }
+        }
+
+        const maxVal2 = Math.max(...allBrackets.map(b => breakdown[b.key] || 0), 1);
+
+        for (const { key, label } of allBrackets) {
+          const count = breakdown[key] || 0;
+          const pct = (count / maxVal2 * 100).toFixed(0);
 
           const row = document.createElement('div');
           row.className = 'breakdown-row';
@@ -365,7 +376,7 @@
               <div class="breakdown-bar">
                 <div class="breakdown-bar-fill" style="width: ${pct}%"></div>
               </div>
-              <span class="breakdown-count">${Number(count).toLocaleString()}</span>
+              <span class="breakdown-count">${count.toLocaleString()}</span>
             </div>
           `;
           container.appendChild(row);
