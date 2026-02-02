@@ -47,12 +47,27 @@ export async function paginatedQuery(config: Config): Promise<QueryResult> {
   const key2 = config.secondaryKey;
   const hasSecondary = !!(ns2 && key2);
 
+  // Compute Pacific Time offset (handles PST -08:00 vs PDT -07:00 automatically)
+  function getPacificOffset(dateStr: string): string {
+    const d = new Date(dateStr + "T12:00:00Z"); // noon UTC to avoid edge cases
+    const utc = d.getTime();
+    const pacific = new Date(d.toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+    const offsetMin = (pacific.getTime() - utc) / 60000;
+    const sign = offsetMin >= 0 ? "+" : "-";
+    const absMin = Math.abs(offsetMin);
+    const h = String(Math.floor(absMin / 60)).padStart(2, "0");
+    const m = String(absMin % 60).padStart(2, "0");
+    return `${sign}${h}:${m}`;
+  }
+
   const queryParts: string[] = [];
   if (config.dateFrom) {
-    queryParts.push(`created_at:>=${config.dateFrom}`);
+    const offset = getPacificOffset(config.dateFrom);
+    queryParts.push(`created_at:>=${config.dateFrom}T00:00:00${offset}`);
   }
   if (config.dateTo) {
-    queryParts.push(`created_at:<=${config.dateTo}`);
+    const offset = getPacificOffset(config.dateTo);
+    queryParts.push(`created_at:<=${config.dateTo}T23:59:59${offset}`);
   }
   const queryFilter = queryParts.length > 0 ? queryParts.join(" AND ") : "";
 

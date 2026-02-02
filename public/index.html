@@ -315,14 +315,22 @@
   </div>
 
   <script>
-    const today = new Date();
+    // Get current date in PST (America/Los_Angeles)
+    function getPSTDate() {
+      return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+    }
+
+    const today = getPSTDate();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
     document.getElementById('to').value = fmt(today);
     document.getElementById('from').value = fmt(yesterday);
 
     function fmt(d) {
-      return d.toISOString().split('T')[0];
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     const ALL_BRACKETS = [
